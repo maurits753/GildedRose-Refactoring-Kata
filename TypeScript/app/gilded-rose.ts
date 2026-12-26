@@ -10,7 +10,7 @@ export class Item {
   }
 
   updateQuality(): Item {
-    if (this.isLegendary()) {
+    if (this.name === 'Sulfuras, Hand of Ragnaros') {
       return this;
     }
 
@@ -22,14 +22,14 @@ export class Item {
       return this.updateQualityForBackstagePasses();
     }
 
+    return this.updateQualityForNormalItem();
+  }
+
+  private updateQualityForAgedBrie(): Item {
     this.sellIn--;
-    this.quality--;
 
-    if (this.sellIn < 0) {
-      this.quality--;
-    }
-
-    this.quality = Math.max(0, this.quality);
+    let newQuality = this.sellIn < 0 ? this.quality + 2 : this.quality + 1;
+    this.quality = Math.min(50, newQuality);
 
     return this;
   }
@@ -57,17 +57,13 @@ export class Item {
     return this;
   }
 
-  private updateQualityForAgedBrie(): Item {
+  private updateQualityForNormalItem(): Item {
     this.sellIn--;
 
-    let newQuality = this.sellIn < 0 ? this.quality + 2 : this.quality + 1;
-    this.quality = Math.min(50, newQuality);
+    let newQuality = this.sellIn < 0 ? this.quality - 2 : this.quality - 1;
+    this.quality = Math.max(0, newQuality);
 
     return this;
-  }
-
-  private isLegendary(): boolean {
-    return ['Sulfuras, Hand of Ragnaros'].includes(this.name);
   }
 }
 
