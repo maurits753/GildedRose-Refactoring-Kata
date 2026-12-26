@@ -10,9 +10,11 @@ export class Item {
   }
 
   updateQuality(): Item {
+    if (this.name === 'Sulfuras, Hand of Ragnaros') return this;
+
+    this.sellIn--;
+
     switch (this.name) {
-      case 'Sulfuras, Hand of Ragnaros':
-        return this;
       case 'Aged Brie':
         return this.updateQualityForAgedBrie();
       case 'Backstage passes to a TAFKAL80ETC concert':
@@ -23,38 +25,40 @@ export class Item {
   }
 
   private updateQualityForAgedBrie(): Item {
-    this.sellIn--;
-
-    const newQuality = this.sellIn < 0 ? this.quality + 2 : this.quality + 1;
-    this.quality = Math.min(50, newQuality);
+    const increaseQualityBy = this.sellIn < 0 ? 2 : 1;
+    this.increaseQuality(increaseQualityBy);
 
     return this;
   }
 
   private updateQualityForBackstagePasses(): Item {
-    this.sellIn--;
-
     if (this.sellIn < 0) {
       this.quality = 0;
       return this;
     }
 
-    let newQuality = this.quality + 1;
-    if (this.sellIn < 10) newQuality++;
-    if (this.sellIn < 5) newQuality++;
+    let increaseQualityBy = 1;
+    if (this.sellIn < 10) increaseQualityBy++;
+    if (this.sellIn < 5) increaseQualityBy++;
 
-    this.quality = Math.min(50, newQuality);
+    this.increaseQuality(increaseQualityBy);
 
     return this;
   }
 
   private updateQualityForNormalItem(): Item {
-    this.sellIn--;
-
-    const newQuality = this.sellIn < 0 ? this.quality - 2 : this.quality - 1;
-    this.quality = Math.max(0, newQuality);
+    const decreaseQualityBy = this.sellIn < 0 ? 2 : 1;
+    this.decreaseQuality(decreaseQualityBy);
 
     return this;
+  }
+
+  private increaseQuality(amount: number): void {
+    this.quality = Math.min(50, this.quality + amount);
+  }
+
+  private decreaseQuality(amount: number): void {
+    this.quality = Math.max(0, this.quality - amount);
   }
 }
 
