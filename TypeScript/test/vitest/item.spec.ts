@@ -1,12 +1,8 @@
-import { Item } from '@/gilded-rose';
+import { AGED_BRIE, BACKSTAGE_PASSES, CONJURED, Item, MAX_QUALITY, MIN_QUALITY, SULFURAS } from '@/gilded-rose';
 import { describe, expect, it } from 'vitest';
 
 const DEXTERITY_VEST = '+5 Dexterity Vest';
 const ELIXIR = 'Elixir of the Mongoose';
-const AGED_BRIE = 'Aged Brie';
-const SULFURAS = 'Sulfuras, Hand of Ragnaros';
-const BACKSTAGE = 'Backstage passes to a TAFKAL80ETC concert';
-const CONJURED = 'Conjured Mana Cake';
 
 const updateItem = (name: string, sellIn: number, quality: number): Item => {
   const item = new Item(name, sellIn, quality);
@@ -35,7 +31,7 @@ describe('Item', () => {
 
     it('should lower sellIn and quality over several days', () => {
       expect(updateDays(new Item(ELIXIR, 5, 7), 5)).toEqual(new Item(ELIXIR, 0, 2));
-      expect(updateDays(new Item(ELIXIR, 5, 7), 7)).toEqual(new Item(ELIXIR, -2, 0));
+      expect(updateDays(new Item(ELIXIR, 5, 7), 7)).toEqual(new Item(ELIXIR, -2, MIN_QUALITY));
     });
 
     it('should degrade quality twice as fast once the sell by date has passed', () => {
@@ -43,14 +39,14 @@ describe('Item', () => {
       expect(updateItem(ELIXIR, -1, 6)).toEqual(new Item(ELIXIR, -2, 4));
     });
 
-    it('should never decrease quality below 0', () => {
-      expect(updateItem('foo', 0, 0)).toEqual(new Item('foo', -1, 0));
-      expect(updateItem('foo', 5, 0)).toEqual(new Item('foo', 4, 0));
-      expect(updateItem('foo', -1, 1)).toEqual(new Item('foo', -2, 0));
+    it(`should never decrease quality below ${MIN_QUALITY}`, () => {
+      expect(updateItem('foo', 0, MIN_QUALITY)).toEqual(new Item('foo', -1, MIN_QUALITY));
+      expect(updateItem('foo', 5, MIN_QUALITY)).toEqual(new Item('foo', 4, MIN_QUALITY));
+      expect(updateItem('foo', -1, 1)).toEqual(new Item('foo', -2, MIN_QUALITY));
     });
   });
 
-  describe('Aged Brie', () => {
+  describe(AGED_BRIE, () => {
     it('should increase in quality as it gets older', () => {
       expect(updateItem(AGED_BRIE, 2, 0)).toEqual(new Item(AGED_BRIE, 1, 1));
       expect(updateItem(AGED_BRIE, 1, 1)).toEqual(new Item(AGED_BRIE, 0, 2));
@@ -60,9 +56,9 @@ describe('Item', () => {
       expect(updateItem(AGED_BRIE, 0, 2)).toEqual(new Item(AGED_BRIE, -1, 4));
     });
 
-    it('should never increase quality above 50', () => {
-      expect(updateItem(AGED_BRIE, 5, 50)).toEqual(new Item(AGED_BRIE, 4, 50));
-      expect(updateItem(AGED_BRIE, -1, 49)).toEqual(new Item(AGED_BRIE, -2, 50));
+    it(`should never increase quality above ${MAX_QUALITY}`, () => {
+      expect(updateItem(AGED_BRIE, 5, MAX_QUALITY)).toEqual(new Item(AGED_BRIE, 4, MAX_QUALITY));
+      expect(updateItem(AGED_BRIE, -1, 49)).toEqual(new Item(AGED_BRIE, -2, MAX_QUALITY));
     });
 
     it('should match the approval snapshot over several days', () => {
@@ -72,7 +68,7 @@ describe('Item', () => {
     });
   });
 
-  describe('Legendary Items', () => {
+  describe(SULFURAS, () => {
     it('should never change sellIn or quality', () => {
       expect(updateItem(SULFURAS, 0, 80)).toEqual(new Item(SULFURAS, 0, 80));
       expect(updateItem(SULFURAS, -1, 80)).toEqual(new Item(SULFURAS, -1, 80));
@@ -84,42 +80,42 @@ describe('Item', () => {
     });
   });
 
-  describe('Backstage passes', () => {
+  describe(BACKSTAGE_PASSES, () => {
     it('should increase quality by 1 when there are more than 10 days', () => {
-      expect(updateItem(BACKSTAGE, 15, 20)).toEqual(new Item(BACKSTAGE, 14, 21));
-      expect(updateItem(BACKSTAGE, 11, 20)).toEqual(new Item(BACKSTAGE, 10, 21));
+      expect(updateItem(BACKSTAGE_PASSES, 15, 20)).toEqual(new Item(BACKSTAGE_PASSES, 14, 21));
+      expect(updateItem(BACKSTAGE_PASSES, 11, 20)).toEqual(new Item(BACKSTAGE_PASSES, 10, 21));
     });
 
     it('should increase quality by 2 when there are 10 days or less', () => {
-      expect(updateItem(BACKSTAGE, 10, 20)).toEqual(new Item(BACKSTAGE, 9, 22));
-      expect(updateItem(BACKSTAGE, 6, 20)).toEqual(new Item(BACKSTAGE, 5, 22));
+      expect(updateItem(BACKSTAGE_PASSES, 10, 20)).toEqual(new Item(BACKSTAGE_PASSES, 9, 22));
+      expect(updateItem(BACKSTAGE_PASSES, 6, 20)).toEqual(new Item(BACKSTAGE_PASSES, 5, 22));
     });
 
     it('should increase quality by 3 when there are 5 days or less', () => {
-      expect(updateItem(BACKSTAGE, 5, 20)).toEqual(new Item(BACKSTAGE, 4, 23));
-      expect(updateItem(BACKSTAGE, 1, 20)).toEqual(new Item(BACKSTAGE, 0, 23));
+      expect(updateItem(BACKSTAGE_PASSES, 5, 20)).toEqual(new Item(BACKSTAGE_PASSES, 4, 23));
+      expect(updateItem(BACKSTAGE_PASSES, 1, 20)).toEqual(new Item(BACKSTAGE_PASSES, 0, 23));
     });
 
-    it('should drop quality to 0 after the concert', () => {
-      expect(updateItem(BACKSTAGE, 0, 20)).toEqual(new Item(BACKSTAGE, -1, 0));
-      expect(updateItem(BACKSTAGE, -1, 0)).toEqual(new Item(BACKSTAGE, -2, 0));
+    it(`should drop quality to ${MIN_QUALITY} after the concert`, () => {
+      expect(updateItem(BACKSTAGE_PASSES, 0, 20)).toEqual(new Item(BACKSTAGE_PASSES, -1, MIN_QUALITY));
+      expect(updateItem(BACKSTAGE_PASSES, -1, MIN_QUALITY)).toEqual(new Item(BACKSTAGE_PASSES, -2, MIN_QUALITY));
     });
 
-    it('should never increase quality above 50', () => {
-      expect(updateItem(BACKSTAGE, 10, 49)).toEqual(new Item(BACKSTAGE, 9, 50));
-      expect(updateItem(BACKSTAGE, 5, 49)).toEqual(new Item(BACKSTAGE, 4, 50));
-      expect(updateItem(BACKSTAGE, 15, 50)).toEqual(new Item(BACKSTAGE, 14, 50));
+    it(`should never increase quality above ${MAX_QUALITY}`, () => {
+      expect(updateItem(BACKSTAGE_PASSES, 10, 49)).toEqual(new Item(BACKSTAGE_PASSES, 9, MAX_QUALITY));
+      expect(updateItem(BACKSTAGE_PASSES, 5, 49)).toEqual(new Item(BACKSTAGE_PASSES, 4, MAX_QUALITY));
+      expect(updateItem(BACKSTAGE_PASSES, 15, MAX_QUALITY)).toEqual(new Item(BACKSTAGE_PASSES, 14, MAX_QUALITY));
     });
 
     it('should match the approval snapshot over several days', () => {
-      expect(updateDays(new Item(BACKSTAGE, 15, 20), 5)).toEqual(new Item(BACKSTAGE, 10, 25));
-      expect(updateDays(new Item(BACKSTAGE, 15, 20), 10)).toEqual(new Item(BACKSTAGE, 5, 35));
-      expect(updateDays(new Item(BACKSTAGE, 15, 20), 15)).toEqual(new Item(BACKSTAGE, 0, 50));
-      expect(updateDays(new Item(BACKSTAGE, 15, 20), 16)).toEqual(new Item(BACKSTAGE, -1, 0));
+      expect(updateDays(new Item(BACKSTAGE_PASSES, 15, 20), 5)).toEqual(new Item(BACKSTAGE_PASSES, 10, 25));
+      expect(updateDays(new Item(BACKSTAGE_PASSES, 15, 20), 10)).toEqual(new Item(BACKSTAGE_PASSES, 5, 35));
+      expect(updateDays(new Item(BACKSTAGE_PASSES, 15, 20), 15)).toEqual(new Item(BACKSTAGE_PASSES, 0, MAX_QUALITY));
+      expect(updateDays(new Item(BACKSTAGE_PASSES, 15, 20), 16)).toEqual(new Item(BACKSTAGE_PASSES, -1, MIN_QUALITY));
     });
   });
 
-  describe('Conjured items', () => {
+  describe(CONJURED, () => {
     it('should degrade quality twice as fast as normal items', () => {
       expect(updateItem(CONJURED, 3, 6)).toEqual(new Item(CONJURED, 2, 4));
     });
@@ -129,9 +125,9 @@ describe('Item', () => {
       expect(updateItem(CONJURED, -1, 6)).toEqual(new Item(CONJURED, -2, 2));
     });
 
-    it('should never decreease quality below 0', () => {
-      expect(updateItem(CONJURED, 3, 1)).toEqual(new Item(CONJURED, 2, 0));
-      expect(updateItem(CONJURED, 0, 3)).toEqual(new Item(CONJURED, -1, 0));
+    it(`should never decrease quality below ${MIN_QUALITY}`, () => {
+      expect(updateItem(CONJURED, 3, 1)).toEqual(new Item(CONJURED, 2, MIN_QUALITY));
+      expect(updateItem(CONJURED, 0, 3)).toEqual(new Item(CONJURED, -1, MIN_QUALITY));
     });
   });
 });

@@ -1,10 +1,10 @@
-const AGED_BRIE = 'Aged Brie';
-const SULFURAS = 'Sulfuras, Hand of Ragnaros';
-const BACKSTAGE_PASSES = 'Backstage passes to a TAFKAL80ETC concert';
-const CONJURED = 'Conjured Mana Cake';
+export const AGED_BRIE = 'Aged Brie';
+export const SULFURAS = 'Sulfuras, Hand of Ragnaros';
+export const BACKSTAGE_PASSES = 'Backstage passes to a TAFKAL80ETC concert';
+export const CONJURED = 'Conjured Mana Cake';
 
-const MIN_QUALITY = 0;
-const MAX_QUALITY = 50;
+export const MIN_QUALITY = 0;
+export const MAX_QUALITY = 50;
 
 export class Item {
   name: string;
