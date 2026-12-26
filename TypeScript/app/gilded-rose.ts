@@ -10,25 +10,22 @@ export class Item {
   }
 
   updateQuality(): Item {
-    if (this.name === 'Sulfuras, Hand of Ragnaros') {
-      return this;
+    switch (this.name) {
+      case 'Sulfuras, Hand of Ragnaros':
+        return this;
+      case 'Aged Brie':
+        return this.updateQualityForAgedBrie();
+      case 'Backstage passes to a TAFKAL80ETC concert':
+        return this.updateQualityForBackstagePasses();
+      default:
+        return this.updateQualityForNormalItem();
     }
-
-    if (this.name === 'Aged Brie') {
-      return this.updateQualityForAgedBrie();
-    }
-
-    if (this.name === 'Backstage passes to a TAFKAL80ETC concert') {
-      return this.updateQualityForBackstagePasses();
-    }
-
-    return this.updateQualityForNormalItem();
   }
 
   private updateQualityForAgedBrie(): Item {
     this.sellIn--;
 
-    let newQuality = this.sellIn < 0 ? this.quality + 2 : this.quality + 1;
+    const newQuality = this.sellIn < 0 ? this.quality + 2 : this.quality + 1;
     this.quality = Math.min(50, newQuality);
 
     return this;
@@ -54,7 +51,7 @@ export class Item {
   private updateQualityForNormalItem(): Item {
     this.sellIn--;
 
-    let newQuality = this.sellIn < 0 ? this.quality - 2 : this.quality - 1;
+    const newQuality = this.sellIn < 0 ? this.quality - 2 : this.quality - 1;
     this.quality = Math.max(0, newQuality);
 
     return this;
