@@ -56,14 +56,14 @@ export class Item {
     return this;
   }
 
-  private updateQualityForNormalItem(): Item {
-    this.changeQuality(this.sellIn < 0 ? -2 : -1);
+  private updateQualityForConjured(): Item {
+    this.changeQuality(this.sellIn < 0 ? -4 : -2);
 
     return this;
   }
 
-  private updateQualityForConjured(): Item {
-    this.changeQuality(this.sellIn < 0 ? -4 : -2);
+  private updateQualityForNormalItem(): Item {
+    this.changeQuality(this.sellIn < 0 ? -2 : -1);
 
     return this;
   }
@@ -81,8 +81,8 @@ export class GildedRose {
   }
 
   updateQuality(): Item[] {
-    for (let i = 0; i < this.items.length; i++) {
-      this.items[i].updateQuality();
+    for (const item of this.items) {
+      item.updateQuality();
     }
 
     return this.items;
