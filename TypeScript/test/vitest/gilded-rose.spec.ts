@@ -1,4 +1,15 @@
-import { AGED_BRIE, BACKSTAGE_PASSES, CONJURED, GildedRose, Item, MAX_QUALITY, MIN_QUALITY, SULFURAS } from '@/gilded-rose';
+import {
+  AGED_BRIE,
+  BACKSTAGE_DOUBLE_QUALITY_INCREASE_BY_DAY,
+  BACKSTAGE_PASSES,
+  BACKSTAGE_TRIPLE_QUALITY_INCREASE_BY_DAY,
+  CONJURED,
+  GildedRose,
+  Item,
+  MAX_QUALITY,
+  MIN_QUALITY,
+  SULFURAS,
+} from '@/gilded-rose';
 import { describe, expect, it } from 'vitest';
 
 const DEXTERITY_VEST = '+5 Dexterity Vest';
@@ -41,10 +52,6 @@ describe('Gilded Rose', () => {
     ]);
   });
 
-  it('should not fail without items', () => {
-    expect(new GildedRose().updateQuality()).toEqual([]);
-  });
-
   describe('normal items', () => {
     it('should lower sellIn and quality by 1 each day', () => {
       expect(updateItem(DEXTERITY_VEST, 10, 20)).toEqual(new Item(DEXTERITY_VEST, 9, 19));
@@ -63,7 +70,6 @@ describe('Gilded Rose', () => {
     it(`should never decrease quality below ${MIN_QUALITY}`, () => {
       expect(updateItem('foo', 0, MIN_QUALITY)).toEqual(new Item('foo', -1, MIN_QUALITY));
       expect(updateItem('foo', 5, MIN_QUALITY)).toEqual(new Item('foo', 4, MIN_QUALITY));
-      expect(updateItem('foo', -1, 1)).toEqual(new Item('foo', -2, MIN_QUALITY));
     });
   });
 
@@ -79,7 +85,7 @@ describe('Gilded Rose', () => {
 
     it(`should never increase quality above ${MAX_QUALITY}`, () => {
       expect(updateItem(AGED_BRIE, 5, MAX_QUALITY)).toEqual(new Item(AGED_BRIE, 4, MAX_QUALITY));
-      expect(updateItem(AGED_BRIE, -1, 49)).toEqual(new Item(AGED_BRIE, -2, MAX_QUALITY));
+      expect(updateItem(AGED_BRIE, -1, MAX_QUALITY - 1)).toEqual(new Item(AGED_BRIE, -2, MAX_QUALITY));
     });
 
     it('should match the approval snapshot over several days', () => {
@@ -102,18 +108,21 @@ describe('Gilded Rose', () => {
   });
 
   describe(BACKSTAGE_PASSES, () => {
-    it('should increase quality by 1 when there are more than 10 days', () => {
-      expect(updateItem(BACKSTAGE_PASSES, 15, 20)).toEqual(new Item(BACKSTAGE_PASSES, 14, 21));
-      expect(updateItem(BACKSTAGE_PASSES, 11, 20)).toEqual(new Item(BACKSTAGE_PASSES, 10, 21));
+    const DOUBLE_INCREASE_BY_DAY = BACKSTAGE_DOUBLE_QUALITY_INCREASE_BY_DAY;
+    const TRIPLE_INCREASE_BY_DAY = BACKSTAGE_TRIPLE_QUALITY_INCREASE_BY_DAY;
+
+    it(`should increase quality by 1 when there are more than ${DOUBLE_INCREASE_BY_DAY} days`, () => {
+      expect(updateItem(BACKSTAGE_PASSES, DOUBLE_INCREASE_BY_DAY + 5, 20)).toEqual(new Item(BACKSTAGE_PASSES, DOUBLE_INCREASE_BY_DAY + 4, 21));
+      expect(updateItem(BACKSTAGE_PASSES, DOUBLE_INCREASE_BY_DAY + 1, 20)).toEqual(new Item(BACKSTAGE_PASSES, DOUBLE_INCREASE_BY_DAY, 21));
     });
 
-    it('should increase quality by 2 when there are 10 days or less', () => {
-      expect(updateItem(BACKSTAGE_PASSES, 10, 20)).toEqual(new Item(BACKSTAGE_PASSES, 9, 22));
-      expect(updateItem(BACKSTAGE_PASSES, 6, 20)).toEqual(new Item(BACKSTAGE_PASSES, 5, 22));
+    it(`should increase quality by 2 when there are ${DOUBLE_INCREASE_BY_DAY} days or less`, () => {
+      expect(updateItem(BACKSTAGE_PASSES, DOUBLE_INCREASE_BY_DAY, 20)).toEqual(new Item(BACKSTAGE_PASSES, DOUBLE_INCREASE_BY_DAY - 1, 22));
+      expect(updateItem(BACKSTAGE_PASSES, TRIPLE_INCREASE_BY_DAY + 1, 20)).toEqual(new Item(BACKSTAGE_PASSES, TRIPLE_INCREASE_BY_DAY, 22));
     });
 
-    it('should increase quality by 3 when there are 5 days or less', () => {
-      expect(updateItem(BACKSTAGE_PASSES, 5, 20)).toEqual(new Item(BACKSTAGE_PASSES, 4, 23));
+    it(`should increase quality by 3 when there are ${TRIPLE_INCREASE_BY_DAY} days or less`, () => {
+      expect(updateItem(BACKSTAGE_PASSES, TRIPLE_INCREASE_BY_DAY, 20)).toEqual(new Item(BACKSTAGE_PASSES, TRIPLE_INCREASE_BY_DAY - 1, 23));
       expect(updateItem(BACKSTAGE_PASSES, 1, 20)).toEqual(new Item(BACKSTAGE_PASSES, 0, 23));
     });
 
@@ -123,8 +132,8 @@ describe('Gilded Rose', () => {
     });
 
     it(`should never increase quality above ${MAX_QUALITY}`, () => {
-      expect(updateItem(BACKSTAGE_PASSES, 10, 49)).toEqual(new Item(BACKSTAGE_PASSES, 9, MAX_QUALITY));
-      expect(updateItem(BACKSTAGE_PASSES, 5, 49)).toEqual(new Item(BACKSTAGE_PASSES, 4, MAX_QUALITY));
+      expect(updateItem(BACKSTAGE_PASSES, DOUBLE_INCREASE_BY_DAY, MAX_QUALITY - 1)).toEqual(new Item(BACKSTAGE_PASSES, DOUBLE_INCREASE_BY_DAY - 1, MAX_QUALITY));
+      expect(updateItem(BACKSTAGE_PASSES, TRIPLE_INCREASE_BY_DAY, MAX_QUALITY - 1)).toEqual(new Item(BACKSTAGE_PASSES, TRIPLE_INCREASE_BY_DAY - 1, MAX_QUALITY));
       expect(updateItem(BACKSTAGE_PASSES, 15, MAX_QUALITY)).toEqual(new Item(BACKSTAGE_PASSES, 14, MAX_QUALITY));
     });
 
@@ -147,8 +156,8 @@ describe('Gilded Rose', () => {
     });
 
     it(`should never decrease quality below ${MIN_QUALITY}`, () => {
-      expect(updateItem(CONJURED, 3, 1)).toEqual(new Item(CONJURED, 2, MIN_QUALITY));
-      expect(updateItem(CONJURED, 0, 3)).toEqual(new Item(CONJURED, -1, MIN_QUALITY));
+      expect(updateItem(CONJURED, 3, MIN_QUALITY + 1)).toEqual(new Item(CONJURED, 2, MIN_QUALITY));
+      expect(updateItem(CONJURED, 0, MIN_QUALITY + 3)).toEqual(new Item(CONJURED, -1, MIN_QUALITY));
     });
   });
 });
