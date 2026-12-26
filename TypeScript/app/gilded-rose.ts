@@ -16,80 +16,78 @@ export class Item {
   sellIn: number;
   quality: number;
 
-  constructor(name: string, sellIn: number, quality: number) {
+  constructor(name, sellIn, quality) {
     this.name = name;
     this.sellIn = sellIn;
     this.quality = quality;
-  }
-
-  updateQuality(): Item {
-    if (this.name === SULFURAS) return this;
-
-    this.sellIn--;
-
-    switch (this.name) {
-      case BACKSTAGE_PASSES:
-        this.updateQualityForBackstagePasses();
-        break;
-      case AGED_BRIE:
-        this.updateQualityForAgedBrie();
-        break;
-      case CONJURED:
-        this.updateQualityForConjured();
-        break;
-      default:
-        this.updateQualityForNormalItem();
-    }
-
-    return this;
-  }
-
-  private updateQualityForBackstagePasses(): void {
-    if (this.sellIn < 0) {
-      this.quality = MIN_QUALITY;
-      return;
-    }
-
-    let increaseQualityBy = 1;
-    if (this.sellIn < BACKSTAGE_DOUBLE_QUALITY_INCREASE_BY_DAY) increaseQualityBy++;
-    if (this.sellIn < BACKSTAGE_TRIPLE_QUALITY_INCREASE_BY_DAY) increaseQualityBy++;
-
-    this.changeQuality(increaseQualityBy);
-  }
-
-  private updateQualityForAgedBrie(): void {
-    this.changeQuality(this.getQualityChange());
-  }
-
-  private updateQualityForConjured(): void {
-    this.changeQuality(-1 * this.getQualityChange() * CONJURED_ITEMS_MULTIPLIER);
-  }
-
-  private updateQualityForNormalItem(): void {
-    this.changeQuality(-1 * this.getQualityChange());
-  }
-
-  private getQualityChange(): number {
-    return this.sellIn < 0 ? EXPIRED_ITEMS_DECREASE_QUALITY_BY : 1;
-  }
-
-  private changeQuality(amount: number): void {
-    this.quality = Math.min(MAX_QUALITY, Math.max(MIN_QUALITY, this.quality + amount));
   }
 }
 
 export class GildedRose {
   items: Item[];
 
-  constructor(items: Item[] = []) {
+  constructor(items = [] as Array<Item>) {
     this.items = items;
   }
 
   updateQuality(): Item[] {
     for (const item of this.items) {
-      item.updateQuality();
+      this.updateItemQuality(item);
     }
 
     return this.items;
+  }
+
+  private updateItemQuality(item: Item): void {
+    if (item.name === SULFURAS) return;
+
+    item.sellIn--;
+
+    switch (item.name) {
+      case BACKSTAGE_PASSES:
+        this.updateQualityForBackstagePasses(item);
+        break;
+      case AGED_BRIE:
+        this.updateQualityForAgedBrie(item);
+        break;
+      case CONJURED:
+        this.updateQualityForConjured(item);
+        break;
+      default:
+        this.updateQualityForNormalItem(item);
+    }
+  }
+
+  private updateQualityForBackstagePasses(item: Item): void {
+    if (item.sellIn < 0) {
+      item.quality = MIN_QUALITY;
+      return;
+    }
+
+    let increaseQualityBy = 1;
+    if (item.sellIn < BACKSTAGE_DOUBLE_QUALITY_INCREASE_BY_DAY) increaseQualityBy++;
+    if (item.sellIn < BACKSTAGE_TRIPLE_QUALITY_INCREASE_BY_DAY) increaseQualityBy++;
+
+    this.changeQuality(item, increaseQualityBy);
+  }
+
+  private updateQualityForAgedBrie(item: Item): void {
+    this.changeQuality(item, this.getQualityChange(item));
+  }
+
+  private updateQualityForConjured(item: Item): void {
+    this.changeQuality(item, -1 * this.getQualityChange(item) * CONJURED_ITEMS_MULTIPLIER);
+  }
+
+  private updateQualityForNormalItem(item: Item): void {
+    this.changeQuality(item, -1 * this.getQualityChange(item));
+  }
+
+  private getQualityChange(item: Item): number {
+    return item.sellIn < 0 ? EXPIRED_ITEMS_DECREASE_QUALITY_BY : 1;
+  }
+
+  private changeQuality(item: Item, amount: number): void {
+    item.quality = Math.min(MAX_QUALITY, Math.max(MIN_QUALITY, item.quality + amount));
   }
 }
