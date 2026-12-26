@@ -8,13 +8,14 @@
     "baseUrl": "./",
     "resolveJsonModule": true,
     "esModuleInterop": true,
+    "outDir": "./dist",
     "paths": {
       "@/*": [
         "app/*"
       ]
     }
   },
-  "exclude": [
-    "node_modules"
-  ]
+  "include": [
+    "app/**/*.ts",
+  ],
 }
