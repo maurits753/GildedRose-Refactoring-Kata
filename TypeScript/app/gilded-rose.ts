@@ -35,24 +35,18 @@ export class Item {
   }
 
   private updateQualityForBackstagePasses(): Item {
-    let qualityIncrease = 1;
-
-    if (this.sellIn <= 10) {
-      qualityIncrease = 2;
-    }
-
-    if (this.sellIn <= 5) {
-      qualityIncrease = 3;
-    }
-
     this.sellIn--;
 
     if (this.sellIn < 0) {
       this.quality = 0;
+      return this;
     }
-    else {
-      this.quality = Math.min(50, this.quality + qualityIncrease);
-    }
+
+    let newQuality = this.quality + 1;
+    if (this.sellIn < 10) newQuality++;
+    if (this.sellIn < 5) newQuality++;
+
+    this.quality = Math.min(50, newQuality);
 
     return this;
   }
