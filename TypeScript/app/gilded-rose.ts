@@ -26,7 +26,7 @@ export class Item {
 
   private updateQualityForAgedBrie(): Item {
     const increaseQualityBy = this.sellIn < 0 ? 2 : 1;
-    this.increaseQuality(increaseQualityBy);
+    this.changeQuality(increaseQualityBy);
 
     return this;
   }
@@ -41,18 +41,18 @@ export class Item {
     if (this.sellIn < 10) increaseQualityBy++;
     if (this.sellIn < 5) increaseQualityBy++;
 
-    this.increaseQuality(increaseQualityBy);
+    this.changeQuality(increaseQualityBy);
 
     return this;
   }
 
   private updateQualityForNormalItem(): Item {
-    this.increaseQuality(this.sellIn < 0 ? -2 : -1);
+    this.changeQuality(this.sellIn < 0 ? -2 : -1);
 
     return this;
   }
 
-  private increaseQuality(amount: number): void {
+  private changeQuality(amount: number): void {
     this.quality = Math.min(50, Math.max(0, this.quality + amount));
   }
 }
