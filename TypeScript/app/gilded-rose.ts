@@ -22,15 +22,14 @@ export class Item {
       return this.updateQualityForBackstagePasses();
     }
 
-    if (this.quality > 0) {
-      this.quality = this.quality - 1;
+    this.sellIn--;
+    this.quality--;
+
+    if (this.sellIn < 0) {
+      this.quality--;
     }
 
-    this.sellIn = this.sellIn - 1;
-
-    if (this.sellIn < 0 && this.quality > 0) {
-      this.quality = this.quality - 1;
-    }
+    this.quality = Math.max(0, this.quality);
 
     return this;
   }
@@ -46,10 +45,12 @@ export class Item {
       qualityIncrease = 3;
     }
 
-    this.sellIn = this.sellIn - 1;
+    this.sellIn--;
+
     if (this.sellIn < 0) {
       this.quality = 0;
-    } else {
+    }
+    else {
       this.quality = Math.min(50, this.quality + qualityIncrease);
     }
 
@@ -57,10 +58,10 @@ export class Item {
   }
 
   private updateQualityForAgedBrie(): Item {
-    this.sellIn = this.sellIn - 1;
+    this.sellIn--;
 
-    const qualityIncrease = this.sellIn < 0 ? 2 : 1;
-    this.quality = Math.min(50, this.quality + qualityIncrease);
+    let newQuality = this.sellIn < 0 ? this.quality + 2 : this.quality + 1;
+    this.quality = Math.min(50, newQuality);
 
     return this;
   }
