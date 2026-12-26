@@ -4,7 +4,7 @@
   "description": "Gilded Rose kata in TypeScript",
   "scripts": {
     "precompile": "rimraf app/**/*.js test/**/*.js",
-    "build": "tsc",
+    "build": "tsc -p tsconfig.build.json",
     "pretest": "rimraf app/**/*.js test/**/*.js",
     "test:vitest": "vitest --coverage"
   },

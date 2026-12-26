@@ -1,7 +1,9 @@
 export const AGED_BRIE = 'Aged Brie';
 export const SULFURAS = 'Sulfuras, Hand of Ragnaros';
-export const BACKSTAGE_PASSES = 'Backstage passes to a TAFKAL80ETC concert';
-export const CONJURED = 'Conjured Mana Cake';
+export const BACKSTAGE_PASSES = 'Backstage passes';
+export const CONJURED = 'Conjured';
+
+export const LEGENDARY_ITEMS = [SULFURAS];
 
 export const MIN_QUALITY = 0;
 export const MAX_QUALITY = 50;
@@ -23,6 +25,37 @@ export class Item {
   }
 }
 
+const getQualityChange = (item: Item): number => {
+  return item.sellIn < 0 ? EXPIRED_ITEMS_DECREASE_QUALITY_BY : 1;
+}
+
+// The first matching rule wins, so the order matters
+const QUALITY_RULES: { name: string; matches: (item: Item) => boolean; changeQualityBy: (item: Item) => number }[] = [
+  {
+    name: AGED_BRIE,
+    matches: (item) => item.name === AGED_BRIE,
+    changeQualityBy: (item) => getQualityChange(item)
+  },
+  {
+    name: BACKSTAGE_PASSES,
+    matches: (item) => item.name.toLowerCase().startsWith(BACKSTAGE_PASSES.toLowerCase()),
+    changeQualityBy: (item) => {
+      if (item.sellIn < 0) return -item.quality;
+
+      let increaseQualityBy = 1;
+      if (item.sellIn < BACKSTAGE_DOUBLE_QUALITY_INCREASE_BY_DAY) increaseQualityBy++;
+      if (item.sellIn < BACKSTAGE_TRIPLE_QUALITY_INCREASE_BY_DAY) increaseQualityBy++;
+
+      return increaseQualityBy;
+    }
+  },
+  {
+    name: CONJURED,
+    matches: (item) => item.name.toLowerCase().startsWith(CONJURED.toLowerCase()),
+    changeQualityBy: (item) => -1 * getQualityChange(item) * CONJURED_ITEMS_MULTIPLIER
+  }
+];
+
 export class GildedRose {
   items: Item[];
 
@@ -39,55 +72,14 @@ export class GildedRose {
   }
 
   private updateItemQuality(item: Item): void {
-    if (item.name === SULFURAS) return;
+    if (LEGENDARY_ITEMS.includes(item.name)) return;
 
     item.sellIn--;
 
-    switch (item.name) {
-      case BACKSTAGE_PASSES:
-        this.updateQualityForBackstagePasses(item);
-        break;
-      case AGED_BRIE:
-        this.updateQualityForAgedBrie(item);
-        break;
-      case CONJURED:
-        this.updateQualityForConjured(item);
-        break;
-      default:
-        this.updateQualityForNormalItem(item);
-    }
-  }
+    const match = QUALITY_RULES.find((rule) => rule.matches(item))
+    const changeQualityBy = match?.changeQualityBy?.(item) ?? -1 * getQualityChange(item);
 
-  private updateQualityForBackstagePasses(item: Item): void {
-    if (item.sellIn < 0) {
-      item.quality = MIN_QUALITY;
-      return;
-    }
-
-    let increaseQualityBy = 1;
-    if (item.sellIn < BACKSTAGE_DOUBLE_QUALITY_INCREASE_BY_DAY) increaseQualityBy++;
-    if (item.sellIn < BACKSTAGE_TRIPLE_QUALITY_INCREASE_BY_DAY) increaseQualityBy++;
-
-    this.changeQuality(item, increaseQualityBy);
-  }
-
-  private updateQualityForAgedBrie(item: Item): void {
-    this.changeQuality(item, this.getQualityChange(item));
-  }
-
-  private updateQualityForConjured(item: Item): void {
-    this.changeQuality(item, -1 * this.getQualityChange(item) * CONJURED_ITEMS_MULTIPLIER);
-  }
-
-  private updateQualityForNormalItem(item: Item): void {
-    this.changeQuality(item, -1 * this.getQualityChange(item));
-  }
-
-  private getQualityChange(item: Item): number {
-    return item.sellIn < 0 ? EXPIRED_ITEMS_DECREASE_QUALITY_BY : 1;
-  }
-
-  private changeQuality(item: Item, amount: number): void {
-    item.quality = Math.min(MAX_QUALITY, Math.max(MIN_QUALITY, item.quality + amount));
+    const newQuality = item.quality + changeQualityBy;
+    item.quality = Math.min(MAX_QUALITY, Math.max(MIN_QUALITY, newQuality));
   }
 }

@@ -6,9 +6,9 @@ import {
   CONJURED,
   GildedRose,
   Item,
+  LEGENDARY_ITEMS,
   MAX_QUALITY,
-  MIN_QUALITY,
-  SULFURAS,
+  MIN_QUALITY
 } from '@/gilded-rose';
 import { describe, expect, it } from 'vitest';
 
@@ -95,15 +95,22 @@ describe('Gilded Rose', () => {
     });
   });
 
-  describe(SULFURAS, () => {
+  describe('Legendary Items', () => {
+    const legendary = LEGENDARY_ITEMS[0];
+
     it('should never change sellIn or quality', () => {
-      expect(updateItem(SULFURAS, 0, 80)).toEqual(new Item(SULFURAS, 0, 80));
-      expect(updateItem(SULFURAS, -1, 80)).toEqual(new Item(SULFURAS, -1, 80));
-      expect(updateItem(SULFURAS, 10, 80)).toEqual(new Item(SULFURAS, 10, 80));
+      expect(updateItem(legendary, 0, 80)).toEqual(new Item(legendary, 0, 80));
+      expect(updateItem(legendary, -1, 80)).toEqual(new Item(legendary, -1, 80));
+      expect(updateItem(legendary, 10, 80)).toEqual(new Item(legendary, 10, 80));
     });
 
     it('should keep quality at 80 over many days', () => {
-      expect(updateDays(new Item(SULFURAS, 0, 80), 30)).toEqual(new Item(SULFURAS, 0, 80));
+      expect(updateDays(new Item(legendary, 0, 80), 30)).toEqual(new Item(legendary, 0, 80));
+    });
+
+    it.each(LEGENDARY_ITEMS)('should never change legendary item %s', (name) => {
+      expect(updateItem(name, 5, 80)).toEqual(new Item(name, 5, 80));
+      expect(updateItem(name, -1, 80)).toEqual(new Item(name, -1, 80));
     });
   });
 
@@ -153,6 +160,19 @@ describe('Gilded Rose', () => {
     it('should degrade quality four times as fast after the sell by date', () => {
       expect(updateItem(CONJURED, 0, 10)).toEqual(new Item(CONJURED, -1, 6));
       expect(updateItem(CONJURED, -1, 6)).toEqual(new Item(CONJURED, -2, 2));
+    });
+
+    it('should apply to any item starting with the conjured name', () => {
+      const name = `${CONJURED} Sword`;
+
+      expect(updateItem(name, 3, 6)).toEqual(new Item(name, 2, 4));
+      expect(updateItem(name, -1, 6)).toEqual(new Item(name, -2, 2));
+    });
+
+    it('should not apply to items that only contain the conjured name', () => {
+      const name = `Not ${CONJURED}`;
+
+      expect(updateItem(name, 3, 6)).toEqual(new Item(name, 2, 5));
     });
 
     it(`should never decrease quality below ${MIN_QUALITY}`, () => {
