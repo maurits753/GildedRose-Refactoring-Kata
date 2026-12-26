@@ -47,18 +47,13 @@ export class Item {
   }
 
   private updateQualityForNormalItem(): Item {
-    const decreaseQualityBy = this.sellIn < 0 ? 2 : 1;
-    this.decreaseQuality(decreaseQualityBy);
+    this.increaseQuality(this.sellIn < 0 ? -2 : -1);
 
     return this;
   }
 
   private increaseQuality(amount: number): void {
-    this.quality = Math.min(50, this.quality + amount);
-  }
-
-  private decreaseQuality(amount: number): void {
-    this.quality = Math.max(0, this.quality - amount);
+    this.quality = Math.min(50, Math.max(0, this.quality + amount));
   }
 }
 
