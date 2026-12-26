@@ -1,3 +1,10 @@
+const AGED_BRIE = 'Aged Brie';
+const SULFURAS = 'Sulfuras, Hand of Ragnaros';
+const BACKSTAGE_PASSES = 'Backstage passes to a TAFKAL80ETC concert';
+
+const MIN_QUALITY = 0;
+const MAX_QUALITY = 50;
+
 export class Item {
   name: string;
   sellIn: number;
@@ -10,14 +17,14 @@ export class Item {
   }
 
   updateQuality(): Item {
-    if (this.name === 'Sulfuras, Hand of Ragnaros') return this;
+    if (this.name === SULFURAS) return this;
 
     this.sellIn--;
 
     switch (this.name) {
-      case 'Aged Brie':
+      case AGED_BRIE:
         return this.updateQualityForAgedBrie();
-      case 'Backstage passes to a TAFKAL80ETC concert':
+      case BACKSTAGE_PASSES:
         return this.updateQualityForBackstagePasses();
       default:
         return this.updateQualityForNormalItem();
@@ -33,7 +40,7 @@ export class Item {
 
   private updateQualityForBackstagePasses(): Item {
     if (this.sellIn < 0) {
-      this.quality = 0;
+      this.quality = MIN_QUALITY;
       return this;
     }
 
@@ -53,7 +60,7 @@ export class Item {
   }
 
   private changeQuality(amount: number): void {
-    this.quality = Math.min(50, Math.max(0, this.quality + amount));
+    this.quality = Math.min(MAX_QUALITY, Math.max(MIN_QUALITY, this.quality + amount));
   }
 }
 
