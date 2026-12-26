@@ -43,7 +43,7 @@ describe('Item', () => {
       expect(updateItem(ELIXIR, -1, 6)).toEqual(new Item(ELIXIR, -2, 4));
     });
 
-    it('should never have negative quality', () => {
+    it('should never decrease quality below 0', () => {
       expect(updateItem('foo', 0, 0)).toEqual(new Item('foo', -1, 0));
       expect(updateItem('foo', 5, 0)).toEqual(new Item('foo', 4, 0));
       expect(updateItem('foo', -1, 1)).toEqual(new Item('foo', -2, 0));
@@ -119,8 +119,7 @@ describe('Item', () => {
     });
   });
 
-  // Conjured items are NYI; enable these once the feature is added
-  describe.skip('Conjured items', () => {
+  describe('Conjured items', () => {
     it('should degrade quality twice as fast as normal items', () => {
       expect(updateItem(CONJURED, 3, 6)).toEqual(new Item(CONJURED, 2, 4));
     });
@@ -130,7 +129,7 @@ describe('Item', () => {
       expect(updateItem(CONJURED, -1, 6)).toEqual(new Item(CONJURED, -2, 2));
     });
 
-    it('should never make quality negative', () => {
+    it('should never decreease quality below 0', () => {
       expect(updateItem(CONJURED, 3, 1)).toEqual(new Item(CONJURED, 2, 0));
       expect(updateItem(CONJURED, 0, 3)).toEqual(new Item(CONJURED, -1, 0));
     });

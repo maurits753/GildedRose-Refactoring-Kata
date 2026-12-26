@@ -1,6 +1,7 @@
 const AGED_BRIE = 'Aged Brie';
 const SULFURAS = 'Sulfuras, Hand of Ragnaros';
 const BACKSTAGE_PASSES = 'Backstage passes to a TAFKAL80ETC concert';
+const CONJURED = 'Conjured Mana Cake';
 
 const MIN_QUALITY = 0;
 const MAX_QUALITY = 50;
@@ -26,6 +27,8 @@ export class Item {
         return this.updateQualityForAgedBrie();
       case BACKSTAGE_PASSES:
         return this.updateQualityForBackstagePasses();
+      case CONJURED:
+        return this.updateQualityForConjured();
       default:
         return this.updateQualityForNormalItem();
     }
@@ -55,6 +58,12 @@ export class Item {
 
   private updateQualityForNormalItem(): Item {
     this.changeQuality(this.sellIn < 0 ? -2 : -1);
+
+    return this;
+  }
+
+  private updateQualityForConjured(): Item {
+    this.changeQuality(this.sellIn < 0 ? -4 : -2);
 
     return this;
   }
