@@ -24,27 +24,29 @@ export class Item {
 
     switch (this.name) {
       case AGED_BRIE:
-        return this.updateQualityForAgedBrie();
+        this.updateQualityForAgedBrie();
+        break;
       case BACKSTAGE_PASSES:
-        return this.updateQualityForBackstagePasses();
+        this.updateQualityForBackstagePasses();
+        break;
       case CONJURED:
-        return this.updateQualityForConjured();
+        this.updateQualityForConjured();
+        break;
       default:
-        return this.updateQualityForNormalItem();
+        this.updateQualityForNormalItem();
     }
-  }
-
-  private updateQualityForAgedBrie(): Item {
-    const increaseQualityBy = this.sellIn < 0 ? 2 : 1;
-    this.changeQuality(increaseQualityBy);
 
     return this;
   }
 
-  private updateQualityForBackstagePasses(): Item {
+  private updateQualityForAgedBrie(): void {
+    this.changeQuality(this.sellIn < 0 ? 2 : 1);
+  }
+
+  private updateQualityForBackstagePasses(): void {
     if (this.sellIn < 0) {
       this.quality = MIN_QUALITY;
-      return this;
+      return;
     }
 
     let increaseQualityBy = 1;
@@ -52,20 +54,14 @@ export class Item {
     if (this.sellIn < 5) increaseQualityBy++;
 
     this.changeQuality(increaseQualityBy);
-
-    return this;
   }
 
-  private updateQualityForConjured(): Item {
+  private updateQualityForConjured(): void {
     this.changeQuality(this.sellIn < 0 ? -4 : -2);
-
-    return this;
   }
 
-  private updateQualityForNormalItem(): Item {
+  private updateQualityForNormalItem(): void {
     this.changeQuality(this.sellIn < 0 ? -2 : -1);
-
-    return this;
   }
 
   private changeQuality(amount: number): void {
