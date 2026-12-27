@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { LEGENDARY_ITEMS, MAX_QUALITY, MIN_QUALITY } from '../config/config';
 import { Item } from '../item/item';
 import { changeQualityBy } from '../quality-rules/quality-rules';
-import { LEGENDARY_ITEMS, MAX_QUALITY, MIN_QUALITY } from './constants';
 import { GildedRose } from './gilded-rose';
 
 vi.mock('../quality-rules/quality-rules', () => ({ changeQualityBy: vi.fn() }));

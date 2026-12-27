@@ -1,12 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { Item } from '../item/item';
 import {
   AGED_BRIE,
   BACKSTAGE_DOUBLE_QUALITY_INCREASE_BY_DAY,
   BACKSTAGE_PASSES,
   BACKSTAGE_TRIPLE_QUALITY_INCREASE_BY_DAY,
   CONJURED,
-} from './constants';
+} from '../config/config';
+import { Item } from '../item/item';
 import { changeQualityBy } from './quality-rules';
 
 const DEXTERITY_VEST = '+5 Dexterity Vest';

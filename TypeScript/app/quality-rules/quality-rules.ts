@@ -1,4 +1,3 @@
-import { Item } from '../item/item';
 import {
   AGED_BRIE,
   BACKSTAGE_DOUBLE_QUALITY_INCREASE_BY_DAY,
@@ -7,7 +6,8 @@ import {
   CONJURED,
   CONJURED_ITEMS_MULTIPLIER,
   EXPIRED_ITEMS_DECREASE_QUALITY_BY,
-} from './constants';
+} from '../config/config';
+import { Item } from '../item/item';
 
 type QualityRule = {
   ruleName: string;

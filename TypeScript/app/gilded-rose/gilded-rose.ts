@@ -1,5 +1,5 @@
+import { LEGENDARY_ITEMS, MAX_QUALITY, MIN_QUALITY } from '../config/config';
 import { Item } from '../item/item';
-import { LEGENDARY_ITEMS, MAX_QUALITY, MIN_QUALITY } from './constants';
 import { changeQualityBy } from '../quality-rules/quality-rules';
 
 export class GildedRose {
