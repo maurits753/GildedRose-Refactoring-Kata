@@ -1,4 +1,5 @@
-import { GildedRose, Item } from '../app/gilded-rose';
+import { GildedRose } from '../app/gilded-rose/gilded-rose';
+import { Item } from '../app/item/item';
 
 console.log("OMGHAI!")
 

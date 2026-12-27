@@ -2,5 +2,8 @@
   "extends": "./tsconfig.json",
   "include": [
     "app/**/*.ts"
+  ],
+  "exclude": [
+    "app/**/*.spec.ts"
   ]
 }

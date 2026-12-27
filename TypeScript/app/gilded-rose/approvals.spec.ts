@@ -1,4 +1,5 @@
-import { GildedRose, Item } from '@/gilded-rose';
+import { Item } from '../item/item';
+import { GildedRose } from './gilded-rose';
 import { describe, expect, it } from 'vitest';
 
 describe('Gilded Rose Approval', () => {
