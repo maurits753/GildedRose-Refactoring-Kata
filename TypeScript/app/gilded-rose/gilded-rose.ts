@@ -1,6 +1,6 @@
 import { LEGENDARY_ITEMS, MAX_QUALITY, MIN_QUALITY } from '../config/config';
 import { Item } from '../item/item';
-import { changeQualityBy } from '../quality-rules/change-quality-by';
+import { changeQualityBy } from '../helpers/change-quality-by/change-quality-by';
 
 export class GildedRose {
   items: Item[];

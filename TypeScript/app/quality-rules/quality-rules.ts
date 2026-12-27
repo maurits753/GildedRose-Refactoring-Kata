@@ -6,7 +6,7 @@ import {
   CONJURED,
   CONJURED_ITEMS_MULTIPLIER,
 } from '../config/config';
-import { getQualityChangeByExpiry } from './get-quality-change-by-expiry';
+import { getQualityChangeByExpiry } from '../helpers/get-quality-change-by-expiry/get-quality-change-by-expiry';
 import { QualityRule } from './types';
 
 // The first matching rule wins, so the order matters

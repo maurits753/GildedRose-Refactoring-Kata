@@ -1,8 +1,8 @@
 import { describe, expect, it, vi } from 'vitest';
-import { Item } from '../item/item';
+import { Item } from '../../item/item';
 import { changeQualityBy } from './change-quality-by';
 
-vi.mock('./quality-rules', () => ({
+vi.mock('../../quality-rules/quality-rules', () => ({
   QUALITY_RULES: [
     { ruleName: 'one', matches: (item: Item) => ['one', 'overlap'].includes(item.name), changeQualityBy: () => 1 },
     { ruleName: 'two', matches: (item: Item) => ['two', 'overlap'].includes(item.name), changeQualityBy: () => 2 },

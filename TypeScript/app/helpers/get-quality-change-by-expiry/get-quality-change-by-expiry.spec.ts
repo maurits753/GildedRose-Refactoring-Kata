@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { EXPIRED_ITEMS_DECREASE_QUALITY_BY } from '../config/config';
-import { Item } from '../item/item';
+import { EXPIRED_ITEMS_DECREASE_QUALITY_BY } from '../../config/config';
+import { Item } from '../../item/item';
 import { getQualityChangeByExpiry } from './get-quality-change-by-expiry';
 
 describe('getQualityChangeByExpiry', () => {
