@@ -16,7 +16,7 @@ const getRule = (ruleName: string) => {
   return rule;
 }
 
-// sellIn is the value after the daily decrement, as the rules are applied after lowering it
+// sellIn is the number of days left at the start of the day, before it is lowered
 const changeFor = (ruleName: string, sellIn: number, quality = 20): number => {
   return getRule(ruleName).changeQualityBy(new Item(ruleName, sellIn, quality));
 }
@@ -32,12 +32,13 @@ describe('Quality rules', () => {
       expect(matches(AGED_BRIE, `${AGED_BRIE} Reserve`)).toBe(false);
     });
 
-    it('should increase quality by 1 before the sell by date has passed', () => {
+    it('should increase quality by 1 while there are days left', () => {
       expect(changeFor(AGED_BRIE, 5)).toBe(1);
-      expect(changeFor(AGED_BRIE, 0)).toBe(1);
+      expect(changeFor(AGED_BRIE, 1)).toBe(1);
     });
 
-    it('should increase quality by 2 once the sell by date has passed', () => {
+    it('should increase quality by 2 when no days are left or the sell by date has passed', () => {
+      expect(changeFor(AGED_BRIE, 0)).toBe(2);
       expect(changeFor(AGED_BRIE, -1)).toBe(2);
     });
   });
@@ -56,23 +57,23 @@ describe('Quality rules', () => {
       expect(matches(BACKSTAGE_PASSES, `Not ${BACKSTAGE_PASSES}`)).toBe(false);
     });
 
-    it(`should increase quality by 1 when ${DOUBLE_INCREASE_BY_DAY} days or more are left`, () => {
+    it(`should increase quality by 1 when there are more than ${DOUBLE_INCREASE_BY_DAY} days left`, () => {
       expect(changeFor(BACKSTAGE_PASSES, DOUBLE_INCREASE_BY_DAY + 5)).toBe(1);
-      expect(changeFor(BACKSTAGE_PASSES, DOUBLE_INCREASE_BY_DAY)).toBe(1);
+      expect(changeFor(BACKSTAGE_PASSES, DOUBLE_INCREASE_BY_DAY + 1)).toBe(1);
     });
 
-    it(`should increase quality by 2 when fewer than ${DOUBLE_INCREASE_BY_DAY} days are left`, () => {
-      expect(changeFor(BACKSTAGE_PASSES, DOUBLE_INCREASE_BY_DAY - 1)).toBe(2);
-      expect(changeFor(BACKSTAGE_PASSES, TRIPLE_INCREASE_BY_DAY)).toBe(2);
+    it(`should increase quality by 2 when there are ${DOUBLE_INCREASE_BY_DAY} days or less left`, () => {
+      expect(changeFor(BACKSTAGE_PASSES, DOUBLE_INCREASE_BY_DAY)).toBe(2);
+      expect(changeFor(BACKSTAGE_PASSES, TRIPLE_INCREASE_BY_DAY + 1)).toBe(2);
     });
 
-    it(`should increase quality by 3 when fewer than ${TRIPLE_INCREASE_BY_DAY} days are left`, () => {
-      expect(changeFor(BACKSTAGE_PASSES, TRIPLE_INCREASE_BY_DAY - 1)).toBe(3);
-      expect(changeFor(BACKSTAGE_PASSES, 0)).toBe(3);
+    it(`should increase quality by 3 when there are ${TRIPLE_INCREASE_BY_DAY} days or less left`, () => {
+      expect(changeFor(BACKSTAGE_PASSES, TRIPLE_INCREASE_BY_DAY)).toBe(3);
+      expect(changeFor(BACKSTAGE_PASSES, 1)).toBe(3);
     });
 
-    it('should drop quality to 0 after the concert', () => {
-      expect(changeFor(BACKSTAGE_PASSES, -1, 20)).toBe(-20);
+    it('should drop quality to 0 when the concert is today or has passed', () => {
+      expect(changeFor(BACKSTAGE_PASSES, 0, 20)).toBe(-20);
       expect(changeFor(BACKSTAGE_PASSES, -5, 7)).toBe(-7);
     });
   });
@@ -88,12 +89,13 @@ describe('Quality rules', () => {
       expect(matches(CONJURED, `Not ${CONJURED}`)).toBe(false);
     });
 
-    it('should lower quality by 2 before the sell by date has passed', () => {
+    it('should lower quality by 2 while there are days left', () => {
       expect(changeFor(CONJURED, 3)).toBe(-2);
-      expect(changeFor(CONJURED, 0)).toBe(-2);
+      expect(changeFor(CONJURED, 1)).toBe(-2);
     });
 
-    it('should lower quality by 4 once the sell by date has passed', () => {
+    it('should lower quality by 4 when no days are left or the sell by date has passed', () => {
+      expect(changeFor(CONJURED, 0)).toBe(-4);
       expect(changeFor(CONJURED, -1)).toBe(-4);
     });
   });

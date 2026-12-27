@@ -20,11 +20,11 @@ export const QUALITY_RULES: QualityRule[] = [
     ruleName: BACKSTAGE_PASSES,
     matches: (item) => item.name.toLowerCase().startsWith(BACKSTAGE_PASSES.toLowerCase()),
     changeQualityBy: (item) => {
-      if (item.sellIn < 0) return -item.quality;
+      if (item.sellIn <= 0) return -item.quality;
 
       let increaseQualityBy = 1;
-      if (item.sellIn < BACKSTAGE_DOUBLE_QUALITY_INCREASE_BY_DAY) increaseQualityBy++;
-      if (item.sellIn < BACKSTAGE_TRIPLE_QUALITY_INCREASE_BY_DAY) increaseQualityBy++;
+      if (item.sellIn <= BACKSTAGE_DOUBLE_QUALITY_INCREASE_BY_DAY) increaseQualityBy++;
+      if (item.sellIn <= BACKSTAGE_TRIPLE_QUALITY_INCREASE_BY_DAY) increaseQualityBy++;
 
       return increaseQualityBy;
     }

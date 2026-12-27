@@ -34,7 +34,7 @@ describe('Gilded Rose', () => {
     expect(items.map((item) => item.sellIn)).toEqual([9, -2]);
   });
 
-  it('should ask the quality rules for every item after lowering its sellIn', () => {
+  it('should ask the quality rules for every item before lowering its sellIn', () => {
     const sellInsSeen: number[] = [];
     changeQualityByMock.mockImplementation((item) => {
       sellInsSeen.push(item.sellIn);
@@ -43,7 +43,7 @@ describe('Gilded Rose', () => {
 
     new GildedRose([new Item('foo', 10, 20), new Item('bar', 0, 20)]).updateQuality();
 
-    expect(sellInsSeen).toEqual([9, -1]);
+    expect(sellInsSeen).toEqual([10, 0]);
   });
 
   it('should change quality by the amount given by the quality rules', () => {

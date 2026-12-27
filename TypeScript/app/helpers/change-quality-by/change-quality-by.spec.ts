@@ -22,13 +22,13 @@ describe('changeQualityBy', () => {
   });
 
   describe('when no rule matches', () => {
-    it('should lower quality by 1 before the sell by date has passed', () => {
+    it('should lower quality by 1 while there are days left', () => {
       expect(changeQualityBy(new Item('foo', 10, 20))).toBe(-1);
-      expect(changeQualityBy(new Item('foo', 0, 20))).toBe(-1);
+      expect(changeQualityBy(new Item('foo', 1, 20))).toBe(-1);
     });
 
-    it('should lower quality by 2 once the sell by date has passed', () => {
-      expect(changeQualityBy(new Item('foo', -1, 20))).toBe(-2);
+    it('should lower quality by 2 when no days are left or the sell by date has passed', () => {
+      expect(changeQualityBy(new Item('foo', 0, 20))).toBe(-2);
       expect(changeQualityBy(new Item('foo', -10, 20))).toBe(-2);
     });
   });

@@ -20,9 +20,9 @@ export class GildedRose {
   private updateItemQuality(item: Item): void {
     if (LEGENDARY_ITEMS.includes(item.name)) return;
 
-    item.sellIn--;
-
     const newQuality = item.quality + changeQualityBy(item);
     item.quality = Math.min(MAX_QUALITY, Math.max(MIN_QUALITY, newQuality));
+
+    item.sellIn--;
   }
 }
