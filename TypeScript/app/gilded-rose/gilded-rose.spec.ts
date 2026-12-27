@@ -1,10 +1,10 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { LEGENDARY_ITEMS, MAX_QUALITY, MIN_QUALITY } from '../config/config';
 import { Item } from '../item/item';
-import { changeQualityBy } from '../quality-rules/quality-rules';
+import { changeQualityBy } from '../quality-rules/change-quality-by';
 import { GildedRose } from './gilded-rose';
 
-vi.mock('../quality-rules/quality-rules', () => ({ changeQualityBy: vi.fn() }));
+vi.mock('../quality-rules/change-quality-by', () => ({ changeQualityBy: vi.fn() }));
 
 const changeQualityByMock = vi.mocked(changeQualityBy);
 

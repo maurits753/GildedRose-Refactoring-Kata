@@ -7,28 +7,31 @@ import {
   CONJURED,
 } from '../config/config';
 import { Item } from '../item/item';
-import { changeQualityBy } from './quality-rules';
+import { QUALITY_RULES } from './quality-rules';
 
-const DEXTERITY_VEST = '+5 Dexterity Vest';
+const getRule = (ruleName: string) => {
+  const rule = QUALITY_RULES.find((qualityRule) => qualityRule.ruleName === ruleName);
+  if (!rule) throw new Error(`No quality rule named ${ruleName}`);
 
-const changeFor = (name: string, sellIn: number, quality = 20): number => {
-  return changeQualityBy(new Item(name, sellIn, quality));
+  return rule;
+}
+
+// sellIn is the value after the daily decrement, as the rules are applied after lowering it
+const changeFor = (ruleName: string, sellIn: number, quality = 20): number => {
+  return getRule(ruleName).changeQualityBy(new Item(ruleName, sellIn, quality));
+}
+
+const matches = (ruleName: string, itemName: string): boolean => {
+  return getRule(ruleName).matches(new Item(itemName, 5, 20));
 }
 
 describe('Quality rules', () => {
-  describe('normal items', () => {
-    it('should lower quality by 1 before the sell by date has passed', () => {
-      expect(changeFor(DEXTERITY_VEST, 10)).toBe(-1);
-      expect(changeFor(DEXTERITY_VEST, 0)).toBe(-1);
-    });
-
-    it('should lower quality by 2 once the sell by date has passed', () => {
-      expect(changeFor(DEXTERITY_VEST, -1)).toBe(-2);
-      expect(changeFor(DEXTERITY_VEST, -10)).toBe(-2);
-    });
-  });
-
   describe(AGED_BRIE, () => {
+    it('should only match the exact name', () => {
+      expect(matches(AGED_BRIE, AGED_BRIE)).toBe(true);
+      expect(matches(AGED_BRIE, `${AGED_BRIE} Reserve`)).toBe(false);
+    });
+
     it('should increase quality by 1 before the sell by date has passed', () => {
       expect(changeFor(AGED_BRIE, 5)).toBe(1);
       expect(changeFor(AGED_BRIE, 0)).toBe(1);
@@ -37,15 +40,21 @@ describe('Quality rules', () => {
     it('should increase quality by 2 once the sell by date has passed', () => {
       expect(changeFor(AGED_BRIE, -1)).toBe(2);
     });
-
-    it('should only apply to the exact name', () => {
-      expect(changeFor(`${AGED_BRIE} Reserve`, 5)).toBe(-1);
-    });
   });
 
   describe(BACKSTAGE_PASSES, () => {
     const DOUBLE_INCREASE_BY_DAY = BACKSTAGE_DOUBLE_QUALITY_INCREASE_BY_DAY;
     const TRIPLE_INCREASE_BY_DAY = BACKSTAGE_TRIPLE_QUALITY_INCREASE_BY_DAY;
+
+    it('should match any concert, regardless of case', () => {
+      expect(matches(BACKSTAGE_PASSES, BACKSTAGE_PASSES)).toBe(true);
+      expect(matches(BACKSTAGE_PASSES, `${BACKSTAGE_PASSES} to a TAFKAL80ETC concert`)).toBe(true);
+      expect(matches(BACKSTAGE_PASSES, BACKSTAGE_PASSES.toUpperCase())).toBe(true);
+    });
+
+    it('should not match items that only contain the name', () => {
+      expect(matches(BACKSTAGE_PASSES, `Not ${BACKSTAGE_PASSES}`)).toBe(false);
+    });
 
     it(`should increase quality by 1 when ${DOUBLE_INCREASE_BY_DAY} days or more are left`, () => {
       expect(changeFor(BACKSTAGE_PASSES, DOUBLE_INCREASE_BY_DAY + 5)).toBe(1);
@@ -66,14 +75,19 @@ describe('Quality rules', () => {
       expect(changeFor(BACKSTAGE_PASSES, -1, 20)).toBe(-20);
       expect(changeFor(BACKSTAGE_PASSES, -5, 7)).toBe(-7);
     });
-
-    it('should apply to any concert, regardless of case', () => {
-      expect(changeFor(`${BACKSTAGE_PASSES} to a TAFKAL80ETC concert`, TRIPLE_INCREASE_BY_DAY - 1)).toBe(3);
-      expect(changeFor(BACKSTAGE_PASSES.toUpperCase(), TRIPLE_INCREASE_BY_DAY - 1)).toBe(3);
-    });
   });
 
   describe(CONJURED, () => {
+    it('should match any item starting with the name, regardless of case', () => {
+      expect(matches(CONJURED, CONJURED)).toBe(true);
+      expect(matches(CONJURED, `${CONJURED} Sword`)).toBe(true);
+      expect(matches(CONJURED, `${CONJURED} Mana Cake`.toLowerCase())).toBe(true);
+    });
+
+    it('should not match items that only contain the name', () => {
+      expect(matches(CONJURED, `Not ${CONJURED}`)).toBe(false);
+    });
+
     it('should lower quality by 2 before the sell by date has passed', () => {
       expect(changeFor(CONJURED, 3)).toBe(-2);
       expect(changeFor(CONJURED, 0)).toBe(-2);
@@ -81,15 +95,6 @@ describe('Quality rules', () => {
 
     it('should lower quality by 4 once the sell by date has passed', () => {
       expect(changeFor(CONJURED, -1)).toBe(-4);
-    });
-
-    it('should apply to any item starting with the conjured name, regardless of case', () => {
-      expect(changeFor(`${CONJURED} Sword`, 3)).toBe(-2);
-      expect(changeFor(`${CONJURED} Mana Cake`.toLowerCase(), 3)).toBe(-2);
-    });
-
-    it('should not apply to items that only contain the conjured name', () => {
-      expect(changeFor(`Not ${CONJURED}`, 3)).toBe(-1);
     });
   });
 });
