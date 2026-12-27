@@ -4,9 +4,11 @@
   "description": "Gilded Rose kata in TypeScript",
   "scripts": {
     "precompile": "rimraf app/**/*.js test/**/*.js",
+    "start": "ts-node test/golden-master-text-test.ts",
     "build": "tsc -p tsconfig.build.json",
     "pretest": "rimraf app/**/*.js test/**/*.js",
-    "tests": "vitest --coverage"
+    "tests": "vitest run",
+    "tests:watch": "vitest --coverage"
   },
   "license": "MIT",
   "private": true,

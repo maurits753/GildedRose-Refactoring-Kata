@@ -1,59 +1,85 @@
 # Gilded Rose
 
-This is the Gilded Rose kata in TypeScript.
+This is the Gilded Rose kata in TypeScript. The requirements are in [GildedRoseRequirements.md](../GildedRoseRequirements.md).
+
+## Prerequisites
+
+- [Node.js](https://nodejs.org/) 18 or newer, which includes `npm`
+
+All other tools (TypeScript, ts-node, Vitest) are installed as dev dependencies.
 
 ## Getting started
 
-Install dependencies
+Run these commands from this folder (`TypeScript/`).
 
 ```sh
 npm install
 ```
 
-## Project structure
-
-- `item/`: the `Item` class, which only holds data and is not changed.
-- `gilded-rose/`: `GildedRose`, which updates every item once per day.
-- `quality-rules/`: the quality rule for each type of item (Aged Brie, Backstage passes, Conjured).
-- `helpers/`: the functions that pick and apply the quality rule for an item.
-- `config/`: the item names, quality limits and rule settings.
-
-## Run the unit tests from the Command-Line
-
-The unit tests use Vitest.
-
-```sh
-npm run tests
-```
-
-## Build
+## Compile
 
 ```sh
 npm run build
 ```
 
+This compiles `app/` folder to JavaScript and places it's result the `dist/` folder.
 
-## Run the TextTest fixture from the Command-Line
+## Run
 
-_You may need to install `ts-node`_
+The compiled code is a library with no entry point of its own. The runnable program is the golden master script, which updates a list of items for a number of days and prints their `name, sellIn, quality` each day. It runs straight from the TypeScript source, so you don't need to compile first:
 
 ```sh
-npx ts-node test/golden-master-text-test.ts
+npm start
 ```
 
-Or with number of days as args:
+Or with the number of days as an argument (the default is 2):
+
 ```sh
-npx ts-node test/golden-master-text-test.ts 10
+npm start -- 10
 ```
 
-You should make sure the command shown above works when you execute it in a terminal before trying to use TextTest (see below).
+## Run the unit tests
 
+The unit tests use [Vitest](https://vitest.dev/) and run once with:
 
-## Run the TextTest approval test that comes with this project
+```sh
+npm run tests
+```
 
-There are instructions in the [TextTest Readme](../texttests/README.md) for setting up TextTest. You will need to specify the TypeScript executable and interpreter in [config.gr](../texttests/config.gr). Uncomment these lines
+To run the tests in watch mode, with a coverage report:
 
-    executable:${TEXTTEST_HOME}/TypeScript/texttest_rig.py
-    interpreter:python3
+```sh
+npm run tests:watch
+```
 
-The rig runs `test/golden-master-text-test.ts` for the number of days given in `texttests/ThirtyDays/options.gr`, and TextTest compares its output with `texttests/ThirtyDays/stdout.gr`.
+## Project structure
+
+Each folder under `app/` has its tests (`*.spec.ts`) next to the code.
+
+- `item/`: the `Item` class, which only holds data and is not changed.
+- `gilded-rose/`: `GildedRose`, which updates every item once per day. It also holds the approval test and its snapshot.
+- `quality-rules/`: the quality business rule for each type of item (Aged Brie, Backstage passes, Conjured).
+- `helpers/`: the functions that pick and apply the quality rule for an item.
+- `config/`: the item names, quality limits and rule settings.
+
+## Run the TextTest approval test
+
+This is the same golden master script as in [Run](#run), used by TextTest.
+
+The rig runs `test/golden-master-text-test.ts` for the number of days given in `texttests/ThirtyDays/options.gr`, and TextTest compares its output with `texttests/ThirtyDays/stdout.gr`. More info can be found in the [README](../texttests/README.md)
+
+### MacOS or Linux
+
+Run the command below in the root folder, assuming you have `python3` installed.
+
+```sh
+./start_texttest.sh
+```
+
+### Windows
+
+Run the command below in the root folder, assuming you have `python3` installed
+
+```sh
+start_texttest_from_python.bat
+```
