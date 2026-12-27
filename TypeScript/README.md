@@ -22,7 +22,7 @@ npm install
 npm run build
 ```
 
-This compiles `app/` folder to JavaScript and places it's result the `dist/` folder.
+This compiles `app/` folder to JavaScript and places its result in the `dist/` folder.
 
 ## Run
 
