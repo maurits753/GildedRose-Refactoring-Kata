@@ -10,24 +10,26 @@ Install dependencies
 npm install
 ```
 
+## Project structure
+
+- `item/`: the `Item` class, which only holds data and is not changed.
+- `gilded-rose/`: `GildedRose`, which updates every item once per day.
+- `quality-rules/`: the quality rule for each type of item (Aged Brie, Backstage passes, Conjured).
+- `helpers/`: the functions that pick and apply the quality rule for an item.
+- `config/`: the item names, quality limits and rule settings.
+
 ## Run the unit tests from the Command-Line
 
-There are two unit test frameworks to choose from, Jest and Mocha.
+The unit tests use Vitest.
 
 ```sh
-npm run test:jest
+npm run tests
 ```
 
-To run all tests in watch mode
+## Build
 
 ```sh
-npm run test:jest:watch
-```
-
-Mocha
-
-```sh
-npm run test:mocha
+npm run build
 ```
 
 
@@ -49,9 +51,9 @@ You should make sure the command shown above works when you execute it in a term
 
 ## Run the TextTest approval test that comes with this project
 
-There are instructions in the [TextTest Readme](../texttests/README.md) for setting up TextTest. You will need to specify the Python executable and interpreter in [config.gr](../texttests/config.gr). Uncomment these lines:
+There are instructions in the [TextTest Readme](../texttests/README.md) for setting up TextTest. You will need to specify the TypeScript executable and interpreter in [config.gr](../texttests/config.gr). Uncomment these lines
 
-    executable:${TEXTTEST_HOME}/python/texttest_fixture.py
-    interpreter:python
+    executable:${TEXTTEST_HOME}/TypeScript/texttest_rig.py
+    interpreter:python3
 
-
+The rig runs `test/golden-master-text-test.ts` for the number of days given in `texttests/ThirtyDays/options.gr`, and TextTest compares its output with `texttests/ThirtyDays/stdout.gr`.

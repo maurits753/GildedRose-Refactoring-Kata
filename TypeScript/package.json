@@ -6,7 +6,7 @@
     "precompile": "rimraf app/**/*.js test/**/*.js",
     "build": "tsc -p tsconfig.build.json",
     "pretest": "rimraf app/**/*.js test/**/*.js",
-    "test:vitest": "vitest --coverage"
+    "tests": "vitest --coverage"
   },
   "license": "MIT",
   "private": true,
