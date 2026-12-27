@@ -5,15 +5,9 @@
     "strict": true,
     "noImplicitAny": false,
     "sourceMap": true,
-    "baseUrl": "./",
     "resolveJsonModule": true,
     "esModuleInterop": true,
-    "outDir": "./dist",
-    "paths": {
-      "@/*": [
-        "app/*"
-      ]
-    }
+    "outDir": "./dist"
   },
   "include": [
     "app/**/*.ts",
